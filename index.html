@@ -4,54 +4,100 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>All work · Workspace</title>
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem("theme");
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (dark) document.documentElement.classList.add("dark");
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            page: "var(--page)",
+            sidebar: "var(--sidebar)",
+            rule: "var(--rule)",
+            ink: "var(--ink)",
+            "ink-soft": "var(--ink-soft)",
+            muted: "var(--muted)",
+            faint: "var(--faint)",
+            accent: "var(--accent)",
+            overdue: "var(--overdue)",
+            blocked: "var(--blocked)",
+          },
+          fontFamily: {
+            serif: ["Newsreader", "Georgia", "serif"],
+            sans: ["Inter", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <aside class="sidebar">
-    <div class="brand">Workspace</div>
-    <nav>
-      <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
+<body class="min-h-screen bg-page font-sans text-[13px] text-ink antialiased">
+  <div class="flex min-h-screen">
 
-      <p class="nav-label">Clients</p>
-      <div id="client-links"></div>
+    <aside class="hidden w-[218px] shrink-0 border-r border-rule bg-sidebar px-6 py-8 lg:block">
+      <div class="border-b border-rule pb-3.5 font-serif text-[19px] italic">Workspace</div>
+      <p class="mb-2 mt-6 text-[10px] uppercase tracking-[0.14em] text-muted">Clients</p>
+      <nav id="client-nav" class="flex flex-col gap-0.5"></nav>
+    </aside>
 
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
-    </nav>
-  </aside>
+    <main class="min-w-0 flex-1 px-5 pb-16 pt-7 md:px-11 md:pt-11">
 
-  <main class="main">
-    <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
-    </header>
+      <header class="border-b-[3px] border-double border-rule pb-5">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.14em] text-muted">Production</p>
+            <h1 class="mt-2 font-serif text-[40px] leading-none md:text-[44px]">All work</h1>
+            <p id="subtitle" class="mt-2 font-serif text-base italic text-ink-soft"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-[10px] uppercase tracking-[0.14em] text-muted">Preview data</span>
+            <div id="mode-switch" class="flex overflow-hidden rounded border border-rule text-xs"></div>
+            <button id="theme-toggle" type="button" class="rounded border border-rule px-3 py-1.5 text-xs text-ink-soft hover:text-ink"></button>
+          </div>
+        </div>
+      </header>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </main>
+      <section id="cards" class="mt-6 grid gap-3 md:grid-cols-3" aria-label="Summary"></section>
+
+      <!-- Filters -->
+      <div class="mt-6 flex flex-wrap items-center gap-2.5 border-b border-rule pb-4">
+        <input id="search" type="search" placeholder="Search title, ID, brand…"
+          class="min-w-0 flex-1 rounded border border-rule bg-page px-3 py-1.5 text-[13px] text-ink placeholder:text-faint focus:border-accent focus:outline-none sm:max-w-xs">
+        <select id="client-filter" aria-label="Client"
+          class="rounded border border-rule bg-page px-2.5 py-1.5 text-[13px] text-ink-soft focus:border-accent focus:outline-none"></select>
+        <select id="owner-filter" aria-label="Owner"
+          class="rounded border border-rule bg-page px-2.5 py-1.5 text-[13px] text-ink-soft focus:border-accent focus:outline-none"></select>
+        <button id="clear-filters" type="button" class="hidden text-xs text-accent underline underline-offset-4">Clear filters</button>
+        <span id="result-count" class="ml-auto text-xs text-muted"></span>
+      </div>
+
+      <div class="hidden border-b border-rule py-2 pl-5 text-[10px] uppercase tracking-[0.14em] text-muted md:grid md:grid-cols-[minmax(0,1fr)_150px_90px_90px_84px] md:items-center md:gap-4">
+        <span>Title</span>
+        <span>Status</span>
+        <span>Priority</span>
+        <span>Owners</span>
+        <span class="text-right">Due</span>
+      </div>
+
+      <div id="list"></div>
+    </main>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
