@@ -394,7 +394,6 @@ function toggleTheme() {
   renderThemeToggle();
 }
 
-
 async function init() {
   const [workRes, peopleRes] = await Promise.all([
     fetch("data/work-items.json"),
