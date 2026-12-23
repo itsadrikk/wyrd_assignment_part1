@@ -1,58 +1,40 @@
-# Frontend assignment: "What do I do first?"
+# Part 1: What do I do first?
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+**Name:**
 
-![The starting screen](docs/starting-screen.png)
+## The three questions
 
-All names, clients and brands in this repo are made up.
+When I first opened the screen, every row looked the same, so the late and blocked work was hard to spot. I asked myself what someone opening it at 10 am would need to know first. I ended up with three questions:
 
-## Your task
+1. What's late? (past due and not done)
+2. What's stuck? (blocked, or waiting on a client)
+3. What's due this week?
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+Each one is a card at the top of the page with a count. Tap a card and the list below shows only those items. As of 20 Nov (the date in the data file) it's Late 10, Stuck 8 and Due this week 16. Each item only counts in one group. If something is late and blocked, it shows under Late, which is why Stuck is 8 and not 12. Everything adds up to 50.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+## What I removed
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+- The nav links for Shoots, Post, Deliveries, Admin and Hiring. None of them go anywhere, so they were just clutter. The sidebar only has clients now, and those work as filters.
+- The Client, Brand and Type columns as separate columns. Client and brand sit under the title, with type after them. That freed up a lot of width.
+- The ID as a big column. It's still on every row in small grey text, so you can still find an item by its ID.
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+## What I grouped and moved
 
-**Time:** about 5 hours in total. Take up to 5 days.
+- Rows are grouped under Late, Stuck, Due this week and Later, in that order.
+- Done items go into one collapsed section at the bottom.
+- Late rows have a red bar on the left and show how many days late they are.
+- Blocked used to look the same as in progress. Now every status has its own shape and colour, and blocked is a square.
+- Owners show as initials. Hovering shows the full name, and the owner filter uses names.
+- Priority stayed as its own column, because urgent work matters no matter which group it's in.
 
-**AI tools are allowed.** Add a short note on how you used them.
+## Why
 
-## Run it
+I wanted the answer to each question to be obvious without reading. The counts go at the top, the matching rows go right below, and the most overdue work comes first. Collapsing done work means the page is mostly open work instead of 50 rows that all look the same. I also checked it at five times the data. On a phone, each row becomes a stacked card so nothing gets squashed.
 
-No install needed. From this folder:
+## Data
 
-```bash
-python3 -m http.server 8000
-# or: npx serve .
-```
+I didn't add any fields to the data. Everything is worked out from status, due date and priority. Dates are measured from the "today" value in the file, not from my computer's clock.
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+## AI tools
 
-## The data
-
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+I wrote most of the logic myself. I used Claude mainly for the CSS and for the parts that took trial and error, like layout and styling adjustments. I ran the page, checked the three states, the filters, the phone layout and the dark theme, and kept adjusting until everything behaved the way I wanted.
