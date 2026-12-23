@@ -1,7 +1,3 @@
-# Part 1: What do I do first?
-
-**Name:**
-
 ## The three questions
 
 When I first opened the screen, every row looked the same, so the late and blocked work was hard to spot. I asked myself what someone opening it at 10 am would need to know first. I ended up with three questions:
